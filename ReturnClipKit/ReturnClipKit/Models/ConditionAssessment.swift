@@ -7,7 +7,14 @@ struct ConditionAssessment: Codable {
     let issues: [DetectedIssue]
     let confidence: Double  // 0-1
     let analysisTimestamp: Date
-    
+    // AI Vision fields (present when Gemini Vision was used)
+    let conditionClass: String?       // "mint" | "shipment_damage" | "heavy_damage" | "unknown"
+    let returnable: Bool?
+    let reasonSummary: String?
+    let recommendedAction: String?
+    let aiMode: String?               // "gemini" | "fallback"
+    let fallbackReason: String?
+
     var qualityLevel: QualityLevel {
         switch overallQualityScore {
         case 90...100: return .excellent

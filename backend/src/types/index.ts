@@ -56,12 +56,21 @@ export interface ConditionRequirement {
 
 export type ConditionCategory = 'damage' | 'wear' | 'completeness' | 'cleanliness' | 'packaging';
 
+export type ConditionClass = 'mint' | 'shipment_damage' | 'heavy_damage' | 'unknown';
+
 export interface ConditionAssessment {
   overallQualityScore: number;
   categoryScores: CategoryScore[];
   issues: DetectedIssue[];
   confidence: number;
   analysisTimestamp: string;
+  // AI Vision fields
+  conditionClass?: ConditionClass;
+  returnable?: boolean;
+  reasonSummary?: string;
+  recommendedAction?: string;
+  aiMode?: 'gemini' | 'fallback';
+  fallbackReason?: string;
 }
 
 export interface CategoryScore {

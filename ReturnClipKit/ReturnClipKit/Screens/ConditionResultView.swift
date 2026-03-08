@@ -11,7 +11,11 @@ struct ConditionResultView: View {
                 if let assessment = flowState.conditionAssessment {
                     scoreHeader(assessment)
                         .slideIn(delay: 0.1)
-                    
+
+                    // AI debug panel
+                    aiDebugPanel(assessment)
+                        .slideIn(delay: 0.2)
+
                     // Category breakdown
                     categoryBreakdown(assessment)
                         .slideIn(delay: 0.3)
@@ -284,6 +288,59 @@ struct ConditionResultView: View {
         .padding(RCSpacing.xxxl)
     }
     
+    @ViewBuilder
+    private func aiDebugPanel(_ assessment: ConditionAssessment) -> some View {
+        if assessment.aiMode != nil || assessment.conditionClass != nil {
+            VStack(alignment: .leading, spacing: RCSpacing.sm) {
+                HStack(spacing: RCSpacing.sm) {
+                    Image(systemName: "brain.head.profile")
+                        .font(.system(size: 12))
+                        .foregroundColor(.rcTextMuted)
+                    Text("AI Analysis")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundColor(.rcTextMuted)
+                    Spacer()
+                    // Source badge
+                    let isGemini = assessment.aiMode == "gemini"
+                    Text(isGemini ? "Gemini Vision" : "Fallback")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundColor(.white)
+                        .padding(.horizontal, RCSpacing.sm)
+                        .padding(.vertical, 3)
+                        .background(isGemini ? Color.rcPrimary : Color.rcWarning)
+                        .cornerRadius(RCRadius.full)
+                }
+
+                if let cls = assessment.conditionClass {
+                    HStack(spacing: RCSpacing.xs) {
+                        Text("Condition class:")
+                            .font(.system(size: 12))
+                            .foregroundColor(.rcTextMuted)
+                        Text(cls.replacingOccurrences(of: "_", with: " ").capitalized)
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundColor(.rcTextPrimary)
+                    }
+                }
+
+                if let summary = assessment.reasonSummary, !summary.isEmpty {
+                    Text(summary)
+                        .font(.system(size: 12))
+                        .foregroundColor(.rcTextSecondary)
+                        .lineSpacing(2)
+                }
+
+                if let fallback = assessment.fallbackReason, !fallback.isEmpty {
+                    Text("Reason: \(fallback)")
+                        .font(.system(size: 11))
+                        .foregroundColor(.rcError)
+                }
+            }
+            .padding(RCSpacing.md)
+            .background(Color.rcSurfaceMuted)
+            .cornerRadius(RCRadius.md)
+        }
+    }
+
     // MARK: - Helpers
     
     private func qualityColor(_ level: QualityLevel) -> Color {
